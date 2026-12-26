@@ -25,6 +25,8 @@
 .health .product-content{text-shadow:0 1px 9px #092939}
 @media(max-width:1000px){.hero-photo{width:68%;opacity:.88}.hero-photo .crop{background-position:75% center}.health-photo{width:65%}}
 @media(max-width:720px){.brand-logo img{width:49px}.brand-logo{padding:4px 5px;border-radius:6px}.hero-photo{width:100%;aspect-ratio:1.57;opacity:1;mask-image:linear-gradient(to bottom,#000 73%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 73%,transparent 100%)}.hero-photo .crop{position:absolute;inset:0;background-position:right center;background-size:cover;height:100%;width:100%}.hero p.lead{margin-top:15px}.health-photo{width:65%}.health:before{background:linear-gradient(90deg,#0b2c3e 0%,#0b2c3ef2 49%,#0e425749 100%),linear-gradient(0deg,#0e4257 0%,transparent 50%)}}
+.contact-actions{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:960px){.contact-inner{flex-direction:column;align-items:flex-start;gap:22px}}
 </style>
 </head>
 <body>
@@ -49,7 +51,15 @@
 </div>
 </section>
 <section class="about wrap" id="um"><div><p class="section-label">Um Uppvís</p><h2>Hugbúnaður sem skapar verðmæti.</h2><p>Uppvís ehf. er frjótt og sveigjanlegt íslenskt hugbúnaðarfyrirtæki. Við þróum hagnýtar veflausnir með einfaldleika og þarfir notenda að leiðarljósi.</p></div><div class="values"><div class="value"><b>✓</b><span>Að létta lífið fyrir viðskiptavini okkar.</span></div><div class="value"><b>✓</b><span>Að skapa raunveruleg verðmæti fyrir einstaklinga og fyrirtæki.</span></div><div class="value"><b>✓</b><span>Að veita hagkvæma, sveigjanlega og skjóta þjónustu.</span></div></div></section>
-<section class="contact" id="samband"><div class="contact-inner wrap"><div><h2>Hafðu samband</h2><p>Viltu fá nánari upplýsingar um lausnir Uppvís?</p></div><a class="btn btn-primary" href="tel:+3548441640">Hringdu í 844 1640</a></div></section>
+<section class="contact" id="samband">
+  <div class="contact-inner wrap">
+    <div><h2>Hafðu samband</h2><p>Viltu fá nánari upplýsingar um lausnir Uppvís?</p></div>
+    <div class="contact-actions">
+      <a class="btn btn-primary" href="https://uppvis.is/#contact">Senda skilaboð</a>
+      <a class="btn btn-outline" href="tel:+3548441640">Hringdu í 844 1640</a>
+    </div>
+  </div>
+</section>
 </main>
 <footer class="footer"><div class="wrap"><div class="foot-top"><div><a class="brand" href="#toppur"><span class="mark" aria-hidden="true"></span>Uppvís</a><p style="margin-top:15px;font-size:15px">Hagkvæmar hugbúnaðarlausnir<br>sem skapa léttara líf.</p></div><div><h3>Uppvís ehf.</h3><address class="address"><a href="tel:+3548441640">(+354) 844 1640</a></address></div><div><h3>Lausnir</h3><div class="footlinks"><a href="https://akstursdagbok.is" target="_blank" rel="noopener">Akstursdagbókin</a><a href="#lausnir">Heilbrigðisstarfsfólk</a></div></div></div><div class="copyright">© 2014–2026 Uppvís ehf.</div></div></footer>
 <dialog class="dialog" id="health-dialog"><button class="close" aria-label="Loka">×</button><p class="section-label">Heilbrigðisstarfsfólk</p><h2>Upplýsingar á einum stað</h2><p>Lausn Uppvís sameinar fyrirliggjandi opinberar upplýsingar um heilbrigðisstarfsfólk á Íslandi og bætir við möguleika á einkunnagjöf.</p><p>Markmiðið er að gera notendum kleift að nálgast upplýsingar á einfaldan og aðgengilegan hátt.</p><p class="notice small">Tengill á nýja þjónustuvefinn verður settur hér þegar veffangið liggur fyrir.</p><a class="btn btn-primary" href="#samband" id="dialog-contact">Hafa samband</a></dialog>
