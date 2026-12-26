@@ -1,0 +1,7 @@
+{
+  "name": "uppvis-is",
+  "private": true,
+  "dependencies": {
+    "nodemailer": "11.4.0"
+  }
+}

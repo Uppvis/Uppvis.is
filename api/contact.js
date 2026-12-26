@@ -1,6 +1,7 @@
-// Keep the existing Django form as the sole mail sender. Each submission
-// uses a fresh anonymous form session, never the visitor's cookies.
-const site = 'https://uppvis.is/';
+const nodemailer = require('nodemailer');
+const mailbox = 'info@uppvis.is';
+// Best-effort throttling within each warm function instance.
+const recent = new Map();
 const limits = {email: 254, name: 128, company: 128, message: 5000, verify: 2};
 
 module.exports = async function contact(req, res) {
@@ -13,31 +14,39 @@ module.exports = async function contact(req, res) {
   }
   const body = req.body;
   if (!body || body.website) return reply(400, 'invalid');
-  const fields = new URLSearchParams();
+  const fields = {};
   for (const [key, max] of Object.entries(limits)) {
     const value = typeof body[key] === 'string' ? body[key].trim() : '';
     if ((!value && key !== 'company') || value.length > max ||
         (key !== 'message' && /[\r\n]/.test(value))) return reply(400, 'invalid');
-    fields.set(key, value);
+    fields[key] = value;
   }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fields.get('email')) ||
-      fields.get('email').slice(0, 2) !== fields.get('verify')) return reply(400, 'invalid');
-
-  const options = {redirect: 'manual', signal: AbortSignal.timeout(15000)};
+  const {email, name, company, message, verify} = fields;
+  if (!/^[^@\s<>,;:"\\]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(email) ||
+      email.slice(0, 2) !== verify) return reply(400, 'invalid');
+  if (!process.env.ZOHO_APP_PASSWORD) return reply(503, 'unavailable');
+  const now = Date.now();
+  const ip = req.headers['x-real-ip'] || 'unknown';
+  for (const [key, bucket] of recent) if (bucket.until <= now) recent.delete(key);
+  const bucket = recent.get(ip) || {until: now + 60000, count: 0};
+  if (++bucket.count > 4 || recent.size >= 1000) return reply(429, 'slow_down');
+  recent.set(ip, bucket);
+  const smtp = nodemailer.createTransport({
+    host: 'smtp.zoho.com', port: 465, secure: true,
+    auth: {user: mailbox, pass: process.env.ZOHO_APP_PASSWORD},
+    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 15000,
+    disableFileAccess: true, disableUrlAccess: true
+  });
   try {
-    const page = await fetch(site, options);
-    if (!page.ok) return reply(503, 'unavailable');
-    const html = await page.text();
-    const token = html.match(/name="csrfmiddlewaretoken"\s+value="([a-zA-Z0-9]+)"/)?.[1];
-    const cookie = page.headers.getSetCookie().find(s => s.startsWith('csrftoken='))?.split(';')[0];
-    if (!cookie || !token || !html.includes('action="/contact/"')) return reply(503, 'unavailable');
-    fields.set('csrfmiddlewaretoken', token);
-    const sent = await fetch(site + 'contact/', {
-      ...options, method: 'POST', body: fields, headers: {Cookie: cookie, Referer: site}
+    const sent = await smtp.sendMail({
+      from: mailbox, to: mailbox, replyTo: {address: email, name},
+      subject: 'Message from uppvis.is',
+      text: `Sender: ${name}<${email}>\nCompany: ${company || 'N/A'}\n\n\n${message}`
     });
-    if (sent.status === 302 && sent.headers.get('location') === '/') return reply(202, 'submitted');
+    if (sent.accepted.includes(mailbox)) return reply(202, 'submitted');
     return reply(502, 'unconfirmed');
-  } catch {
+  } catch (error) {
+    console.error('Contact SMTP', error.code, error.responseCode);
     return reply(502, 'unconfirmed');
   }
 };
